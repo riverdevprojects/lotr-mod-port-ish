@@ -1,0 +1,7 @@
+{
+  "type": "lotrmod:forodwaith_ice_landmark",
+  "config": {
+    "kind": "crystal_cluster",
+    "one_in": 2
+  }
+}

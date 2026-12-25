@@ -18,6 +18,13 @@ import com.lotrmod.worldgen.feature.PoplarFeature;
 import com.lotrmod.worldgen.feature.RohanMoistureFilter;
 import com.lotrmod.worldgen.feature.ShirePineFeature;
 import com.lotrmod.worldgen.feature.StoneRuinFeature;
+import com.lotrmod.worldgen.feature.ForodwaithIceLandmarkFeature;
+import com.lotrmod.worldgen.feature.ForodwaithFrostfirePoolFeature;
+import com.lotrmod.worldgen.feature.ForodwaithForestTreeFeature;
+import com.lotrmod.worldgen.feature.ForodwaithWitheredThawFeature;
+import com.lotrmod.worldgen.feature.ForodwaithRuinFeature;
+import com.lotrmod.worldgen.feature.ForodwaithPaleGroundFeature;
+import com.lotrmod.worldgen.feature.ForodwaithExposedGroundFeature;
 import com.lotrmod.worldgen.structure.FangornTreePiece;
 import com.lotrmod.worldgen.structure.FangornTreeStructure;
 import com.lotrmod.worldgen.structure.HobbitHolePiece;
@@ -113,6 +120,30 @@ public class LOTRWorldGen {
             FEATURES.register("dead_tree", () -> new DeadTreeFeature(DeadTreeFeature.Config.CODEC));
     public static final DeferredHolder<Feature<?>, StoneRuinFeature> STONE_RUIN =
             FEATURES.register("stone_ruin", () -> new StoneRuinFeature(StoneRuinFeature.Config.CODEC));
+
+    public static final DeferredHolder<Feature<?>, ForodwaithFrostfirePoolFeature> FORODWAITH_FROSTFIRE_POOL =
+            FEATURES.register("forodwaith_frostfire_pool", () -> new ForodwaithFrostfirePoolFeature(ForodwaithFrostfirePoolFeature.Config.CODEC));
+
+    public static final DeferredHolder<Feature<?>, ForodwaithIceLandmarkFeature> FORODWAITH_ICE_LANDMARK =
+            FEATURES.register("forodwaith_ice_landmark", () -> new ForodwaithIceLandmarkFeature(ForodwaithIceLandmarkFeature.Config.CODEC));
+
+    // Forodwaith's two haunted woods: the Withered North's burnt trees and the
+    // Frosthaunted Forest's pale ones, and the thaw that bares the Withered North's soil
+    public static final DeferredHolder<Feature<?>, ForodwaithForestTreeFeature> FORODWAITH_FOREST_TREE =
+            FEATURES.register("forodwaith_forest_tree", () -> new ForodwaithForestTreeFeature(ForodwaithForestTreeFeature.Config.CODEC));
+    public static final DeferredHolder<Feature<?>, ForodwaithWitheredThawFeature> FORODWAITH_WITHERED_THAW =
+            FEATURES.register("forodwaith_withered_thaw", () -> new ForodwaithWitheredThawFeature(NoneFeatureConfiguration.CODEC));
+
+    // The old realm's ruins: the Forgotten Icefields' arcaded hall and the Pale Wastes' rubble,
+    // and the thaw and dead scrub that leave the Pale Wastes' ash-gray ground bare
+    public static final DeferredHolder<Feature<?>, ForodwaithRuinFeature> FORODWAITH_RUIN =
+            FEATURES.register("forodwaith_ruin", () -> new ForodwaithRuinFeature(ForodwaithRuinFeature.Config.CODEC));
+    public static final DeferredHolder<Feature<?>, ForodwaithPaleGroundFeature> FORODWAITH_PALE_GROUND =
+            FEATURES.register("forodwaith_pale_ground", () -> new ForodwaithPaleGroundFeature(NoneFeatureConfiguration.CODEC));
+
+    // The bare islands of the Frozen Tundra and the dark shelves and cracks of the Permafrost Barrens
+    public static final DeferredHolder<Feature<?>, ForodwaithExposedGroundFeature> FORODWAITH_EXPOSED_GROUND =
+            FEATURES.register("forodwaith_exposed_ground", () -> new ForodwaithExposedGroundFeature(NoneFeatureConfiguration.CODEC));
 
     // Lothlórien's golden mallorns, from the towering old growth to saplings
     public static final DeferredHolder<Feature<?>, MallornFeature> MALLORN =

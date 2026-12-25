@@ -1,0 +1,8 @@
+{
+  "type": "lotrmod:forodwaith_ruin",
+  "config": {
+    "kind": "forgotten_arcade",
+    "cell": 320,
+    "attempts": 6
+  }
+}

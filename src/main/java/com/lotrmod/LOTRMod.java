@@ -12,6 +12,7 @@ import com.lotrmod.worldgen.MiddleEarthClimate;
 import com.lotrmod.worldgen.RegionMapLoader;
 import com.lotrmod.worldgen.RiverMap;
 import com.lotrmod.worldgen.ShireZones;
+import com.lotrmod.worldgen.forodwaith.ForodwaithGeography;
 import com.mojang.logging.LogUtils;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.neoforged.bus.api.IEventBus;
@@ -66,6 +67,7 @@ public class LOTRMod {
         RiverMap.load(resourceManager);
         MiddleEarthClimate.rebuild();
         ShireZones.rebuild();
+        ForodwaithGeography.rebuild();
     }
 
     @SubscribeEvent

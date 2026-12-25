@@ -11,6 +11,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
+import com.lotrmod.worldgen.forodwaith.ForodwaithFjords;
+import com.lotrmod.worldgen.forodwaith.ForodwaithGeography;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -136,7 +138,13 @@ public class MiddleEarthChunkGenerator extends NoiseBasedChunkGenerator {
      * Whether ground below the waterline here is under water: a river, a marsh, Gondor's wetlands, the Bruinen,
      * Lothlórien's streams and pools, or Dale's River Running and the Long Lake.
      */
+    private static final ThreadLocal<ForodwaithFjords.Valley> FJORD = ThreadLocal.withInitial(ForodwaithFjords.Valley::new);
+
     private static boolean isWet(int x, int z) {
+        if (ForodwaithGeography.isReady()) {
+            var valley = ForodwaithFjords.sample(x, z, FJORD.get());
+            if (valley.cut >= 0.75 && valley.depth > 6.0) return true;
+        }
         if (MiddleEarthClimate.marshWeight(x, z) > MARSH_FLOOD_WEIGHT) return true;
         double gondor = MiddleEarthClimate.gondorWeight(x, z);
         if (gondor > MARSH_FLOOD_WEIGHT && gondor * GondorTerrain.wetWeight(x, z) > MARSH_FLOOD_WEIGHT) return true;

@@ -274,7 +274,7 @@ public class RegionMapLoader {
      * @param pixelZ The Z pixel coordinate
      * @return The region at this pixel, or OCEAN if out of bounds
      */
-    static Region getRegionAtPixel(int pixelX, int pixelZ) {
+    public static Region getRegionAtPixel(int pixelX, int pixelZ) {
         byte[] index = regionIndex;
         if (index == null || pixelX < 0 || pixelX >= imageWidth || pixelZ < 0 || pixelZ >= imageHeight) {
             return Region.OCEAN;
@@ -306,11 +306,11 @@ public class RegionMapLoader {
         return loaded;
     }
 
-    static int getImageWidth() {
+    public static int getImageWidth() {
         return imageWidth;
     }
 
-    static int getImageHeight() {
+    public static int getImageHeight() {
         return imageHeight;
     }
 

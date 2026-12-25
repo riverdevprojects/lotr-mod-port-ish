@@ -1,0 +1,12 @@
+{
+  "feature": "lotrmod:forodwaith_glacial_spires",
+  "placement": [
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package com.lotrmod.worldgen;
 
+import com.lotrmod.worldgen.forodwaith.ForodwaithTerrain;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -65,7 +66,7 @@ public record TerrainBlendDensityFunction(DensityFunction argument, boolean ravi
      */
     private static final double BLOCKS_PER_UNIT = 12.0;
     /** Lowest and highest a reshaped density can be, from y -64 to 320, over surfaces from y 0 (Arnor's deepest rifts) up. */
-    private static final double MIN = (0 - 320) / BLOCKS_PER_UNIT;
+    private static final double MIN = (-8 - 320) / BLOCKS_PER_UNIT;
     private static final double MAX = (320 + 64) / BLOCKS_PER_UNIT;
 
     /** The column last looked up on this thread; density is asked for a column at a time. */
@@ -116,9 +117,16 @@ public record TerrainBlendDensityFunction(DensityFunction argument, boolean ravi
             double rivendell = (column.rivendellHeight - y) / BLOCKS_PER_UNIT;
             density += (rivendell - density) * column.rivendellWeight;
         }
+        if (column.forodwaith.weight > 0.0) {
+            density += (column.forodwaith.density(y) - density) * column.forodwaith.weight;
+        }
         if (column.riverWeight > 0.0) {
             double river = (column.riverHeight - y) / BLOCKS_PER_UNIT;
             density = Math.min(density, density + (river - density) * column.riverWeight);
+        }
+        if (column.forodwaith.fjordCut > 0.0) {
+            double bed = column.forodwaith.fjordDensity(y);
+            density += (Math.min(density, bed) - density) * column.forodwaith.fjordCut;
         }
         return density;
     }
@@ -175,6 +183,7 @@ public record TerrainBlendDensityFunction(DensityFunction argument, boolean ravi
         private double daleHeight;
         private double riverWeight;
         private double riverHeight;
+        private final ForodwaithTerrain.Column forodwaith = new ForodwaithTerrain.Column();
 
         Column at(int x, int z) {
             if (!valid || x != this.x || z != this.z) {
@@ -205,6 +214,7 @@ public record TerrainBlendDensityFunction(DensityFunction argument, boolean ravi
                 RiverMap.Sample river = RiverMap.sample(x, z);
                 riverWeight = river != null ? RiverTerrain.weight(river) : 0.0;
                 riverHeight = river != null ? RiverTerrain.height(river) : 0.0;
+                ForodwaithTerrain.sample(x, z, forodwaith);
             }
             return this;
         }

@@ -1,0 +1,7 @@
+{
+  "type": "lotrmod:forodwaith_ice_landmark",
+  "config": {
+    "kind": "glacial_spires",
+    "one_in": 6
+  }
+}

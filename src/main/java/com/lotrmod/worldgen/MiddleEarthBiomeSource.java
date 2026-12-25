@@ -8,6 +8,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
+import com.lotrmod.worldgen.forodwaith.ForodwaithBiome;
+import com.lotrmod.worldgen.forodwaith.ForodwaithGeography;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
@@ -85,6 +87,7 @@ public class MiddleEarthBiomeSource extends BiomeSource {
 
     /** Region to biome holder, resolved once from the dimension JSON. */
     private final Map<Region, Holder<Biome>> byRegion;
+    private final Map<ForodwaithBiome, Holder<Biome>> forodwaith = new EnumMap<>(ForodwaithBiome.class);
 
     /** The Shire's rings, or null if the dimension JSON doesn't list them. */
     private final Holder<Biome> shireOutskirts;
@@ -139,6 +142,11 @@ public class MiddleEarthBiomeSource extends BiomeSource {
                     }
                 }
             });
+        }
+
+        for (ForodwaithBiome landscape : ForodwaithBiome.values()) {
+            Holder<Biome> biome = findBiome(regionBiomes, landscape.path());
+            if (biome != null) forodwaith.put(landscape, biome);
         }
 
         this.shireOutskirts = findBiome(regionBiomes, "shire_outskirts");
@@ -242,6 +250,11 @@ public class MiddleEarthBiomeSource extends BiomeSource {
 
         if (region == Region.DALE) {
             Holder<Biome> landscape = daleBiome(worldX, worldZ);
+            if (landscape != null) return landscape;
+        }
+
+        if (region == Region.FORODWAITH && ForodwaithGeography.isReady()) {
+            Holder<Biome> landscape = forodwaith.get(ForodwaithGeography.biome(worldX, worldZ));
             if (landscape != null) return landscape;
         }
 

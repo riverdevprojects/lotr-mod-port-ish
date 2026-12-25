@@ -1,0 +1,8 @@
+{
+  "type": "lotrmod:forodwaith_ruin",
+  "config": {
+    "kind": "pale_rubble",
+    "cell": 448,
+    "attempts": 4
+  }
+}

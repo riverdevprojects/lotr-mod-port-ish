@@ -1,0 +1,7 @@
+{
+  "type": "lotrmod:forodwaith_ice_landmark",
+  "config": {
+    "kind": "ice_arch",
+    "one_in": 8
+  }
+}
