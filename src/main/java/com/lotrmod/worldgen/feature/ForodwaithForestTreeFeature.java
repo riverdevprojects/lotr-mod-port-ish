@@ -1,7 +1,6 @@
 package com.lotrmod.worldgen.feature;
 
 import com.lotrmod.block.DaleBlocks;
-import com.lotrmod.block.ModBlocks;
 import com.lotrmod.worldgen.forodwaith.ForodwaithBiome;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -33,19 +31,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * {@code lotrmod:forodwaith_forest_tree} — the two haunted woods of Forodwaith.
+ * {@code lotrmod:forodwaith_forest_tree} — the haunted wood of Forodwaith.
  *
  * <ul>
  *   <li>{@code withered}: leafless burnt trees of charred log and wood for
  *       {@code lotrmod:forodwaith_withered_north} — crooked snags, bare pole
  *       spires with snapped stubs, forked trunks, and stumps with a fallen log.</li>
- *   <li>{@code frosthaunted}: pale, cold aspen-bark trees for
- *       {@code lotrmod:forodwaith_frosthaunted_forest} — mostly tall, near-straight
- *       aspen silhouettes, with gnarled trunks and forked candelabras among them,
- *       each bough tip carrying a ragged tuft of golden mallorn leaves crusted with
- *       snow; one tree in ten is a bare leaning snag. Now and then a pale hanging
- *       root hangs under a bough.</li>
  * </ul>
+ *
+ * <p>The Frosthaunted Forest's pale golden-crowned kind was cut after playtest feedback.
  *
  * <p>Each tree is planned in full first: the trunk must stand on solid ground with
  * solid ground under that, on a gentle slope, and every block of the trunk must be
@@ -65,8 +59,7 @@ public final class ForodwaithForestTreeFeature extends Feature<ForodwaithForestT
     private static final double TAU = Math.PI * 2.0;
 
     public enum Kind implements StringRepresentable {
-        WITHERED("withered", ForodwaithBiome.WITHERED_NORTH),
-        FROSTHAUNTED("frosthaunted", ForodwaithBiome.FROSTHAUNTED_FOREST);
+        WITHERED("withered", ForodwaithBiome.WITHERED_NORTH);
 
         public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         private final String name;
@@ -113,8 +106,7 @@ public final class ForodwaithForestTreeFeature extends Feature<ForodwaithForestT
         if (!grounded(level, origin) || !gentle(level, origin)) return false;
 
         Plan plan = new Plan(level, origin, biome);
-        boolean planned = kind == Kind.WITHERED ? withered(plan, random) : frosthaunted(plan, random);
-        return planned && plan.write();
+        return withered(plan, random) && plan.write();
     }
 
     // ── the Withered North ──────────────────────────────────────────────────
@@ -188,130 +180,6 @@ public final class ForodwaithForestTreeFeature extends Feature<ForodwaithForestT
             if (p.add(x, y, z, Blocks.DEAD_BUSH.defaultBlockState(), false)) bushes--;
         }
         return true;
-    }
-
-    // ── the Frosthaunted Forest ─────────────────────────────────────────────
-
-    private static boolean frosthaunted(Plan p, RandomSource r) {
-        BlockState aspen = ModBlocks.ASPEN_LOG.get().defaultBlockState();
-        Wood w = new Wood(aspen, aspen);
-        Direction lean = Direction.Plane.HORIZONTAL.getRandomDirection(r);
-        int roll = r.nextInt(20);
-        boolean frosted = true;
-
-        if (roll < 9) {
-            // Tall aspen: a long, nearly straight pale bole, short upturned boughs high on it
-            int h = 9 + r.nextInt(5);
-            List<int[]> t = trunk(p, r, w, h, r.nextInt(2), lean, true);
-            if (t == null) return false;
-            int boughs = 3 + r.nextInt(3);
-            int low = h * 3 / 5;
-            double a = r.nextDouble() * TAU;
-            for (int b = 0; b < boughs; b++) {
-                a += 2.4 + (r.nextDouble() - 0.5) * 0.6;
-                int[] at = t.get(low + r.nextInt(h - low));
-                bough(p, r, w, at, a, 2 + r.nextInt(3), 0.35 + r.nextDouble() * 0.4, 0.5, 0, true);
-            }
-            bough(p, r, w, t.get(t.size() - 1), r.nextDouble() * TAU, 1 + r.nextInt(2), 1.3, 0.4, 0, false);
-        } else if (roll < 13) {
-            // Gnarled: a twisting trunk, boughs wandering out and curling up
-            int h = 7 + r.nextInt(4);
-            List<int[]> t = trunk(p, r, w, h, 1 + r.nextInt(3), lean, false);
-            if (t == null) return false;
-            int boughs = 3 + r.nextInt(2);
-            int low = h / 2;
-            double a = r.nextDouble() * TAU;
-            for (int b = 0; b < boughs; b++) {
-                a += 2.4 + (r.nextDouble() - 0.5) * 0.6;
-                int[] at = t.get(low + r.nextInt(h - low));
-                bough(p, r, w, at, a, 3 + r.nextInt(2), 0.4 + r.nextDouble() * 0.4, 0.9, 0, true);
-            }
-            bough(p, r, w, t.get(t.size() - 1), r.nextDouble() * TAU, 2 + r.nextInt(2),
-                    1.2, 0.6, 0, true);
-        } else if (roll < 17) {
-            // Forked: a tall bole opening into two or three climbing leaders
-            int h = 5 + r.nextInt(3);
-            List<int[]> t = trunk(p, r, w, h, 0, lean, true);
-            if (t == null) return false;
-            int[] top = t.get(t.size() - 1);
-            int leaders = r.nextInt(3) == 0 ? 3 : 2;
-            double a = r.nextDouble() * TAU;
-            for (int l = 0; l < leaders; l++) {
-                a += TAU / leaders + (r.nextDouble() - 0.5) * 0.7;
-                bough(p, r, w, top, a, 3 + r.nextInt(3), 1.1 + r.nextDouble() * 0.6, 0.5, 1, true);
-            }
-        } else {
-            // A bare leaning snag, bent by the wind, its few boughs on the lee side
-            frosted = false;
-            int h = 6 + r.nextInt(4);
-            List<int[]> t = trunk(p, r, w, h, 2 + r.nextInt(2), lean, true);
-            if (t == null) return false;
-            double toward = Math.atan2(lean.getStepZ(), lean.getStepX());
-            int boughs = 2 + r.nextInt(2);
-            for (int b = 0; b < boughs; b++) {
-                int[] at = t.get(h / 2 + r.nextInt(h - h / 2));
-                bough(p, r, w, at, toward + (r.nextDouble() - 0.5) * 2.4, 2 + r.nextInt(3),
-                        0.4 + r.nextDouble() * 0.4, 0.8, 0, true);
-            }
-        }
-
-        roots(p, r, w, 2);
-        if (frosted) frostCrown(p, r);
-
-        // A muted accent: a few pale hanging roots under the boughs
-        if (r.nextInt(3) == 0 && !p.boughs.isEmpty()) {
-            int hung = 1 + r.nextInt(3);
-            for (int i = 0; i < 8 && hung > 0; i++) {
-                long key = p.boughs.getLong(r.nextInt(p.boughs.size()));
-                int x = BlockPos.getX(key), y = BlockPos.getY(key) - 1, z = BlockPos.getZ(key);
-                if (p.has(x, y, z) || !p.world(x, y, z).isAir()) continue;
-                if (p.add(x, y, z, Blocks.HANGING_ROOTS.defaultBlockState(), false)) hung--;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * The frosted crown: a ragged tuft of golden mallorn leaves at every bough tip,
-     * the highest tip's (and now and then another's) a wide one, the rest small,
-     * with lumps of lodged snow over their tops. {@code freeze_top_layer} later lays
-     * snow over whatever is left uncovered, so from the ground the crowns read as
-     * snow-laden white with pale gold showing beneath and through the gaps.
-     */
-    private static void frostCrown(Plan p, RandomSource r) {
-        if (p.tips.isEmpty()) return;
-        BlockState leaves = ModBlocks.GOLDEN_MALLORN_LEAVES.get().defaultBlockState()
-                .setValue(LeavesBlock.PERSISTENT, true);
-        BlockState snow = Blocks.SNOW_BLOCK.defaultBlockState();
-        int highest = 0;
-        for (int i = 1; i < p.tips.size(); i++) {
-            if (p.tips.get(i)[1] > p.tips.get(highest)[1]) highest = i;
-        }
-        for (int i = 0; i < p.tips.size(); i++) {
-            tuft(p, r, p.tips.get(i), i == highest || r.nextInt(4) == 0 ? 2 : 1, leaves, snow);
-        }
-    }
-
-    /**
-     * A rounded, flattened tuft around {@code c}: layers from {@code radius - 1}
-     * below to one above, the top layer a block narrower, the rim of each layer
-     * ragged, and two in five of the top layer's blocks snow instead of leaves.
-     */
-    private static void tuft(Plan p, RandomSource r, int[] c, int radius, BlockState leaves, BlockState snow) {
-        for (int dy = 1; dy >= 1 - radius; dy--) {
-            int span = dy == 1 ? radius - 1 : radius;
-            int round = span * span + (span > 0 ? 1 : 0);
-            for (int dx = -span; dx <= span; dx++) {
-                for (int dz = -span; dz <= span; dz++) {
-                    int d = dx * dx + dz * dz;
-                    if (d > round) continue;
-                    if (span > 0 && d >= span * span && r.nextInt(3) == 0) continue;
-                    int x = c[0] + dx, y = c[1] + dy, z = c[2] + dz;
-                    if (p.has(x, y, z)) continue;
-                    p.add(x, y, z, dy == 1 && r.nextInt(5) < 2 ? snow : leaves, false);
-                }
-            }
-        }
     }
 
     // ── shared shapes ───────────────────────────────────────────────────────

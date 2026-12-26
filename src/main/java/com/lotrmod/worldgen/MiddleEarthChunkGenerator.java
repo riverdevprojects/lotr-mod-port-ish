@@ -13,6 +13,7 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import com.lotrmod.worldgen.forodwaith.ForodwaithFjords;
 import com.lotrmod.worldgen.forodwaith.ForodwaithGeography;
+import com.lotrmod.worldgen.forodwaith.ForodwaithTerrain;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -92,6 +93,66 @@ public class MiddleEarthChunkGenerator extends NoiseBasedChunkGenerator {
         flood(chunk);
         super.buildSurface(level, structureManager, random, chunk);
         addBeaches(chunk);
+        buildIceMassifs(chunk);
+    }
+
+    private static final ThreadLocal<ForodwaithTerrain.Column> ICE_COLUMN =
+            ThreadLocal.withInitial(ForodwaithTerrain.Column::new);
+    /** Below this many blocks of massif a column is left to the surface rule. */
+    private static final double ICE_MIN_RISE = 0.5;
+    /** The ice reaches this far below the sheet's surface, so a massif has no stone seam at its foot. */
+    private static final int ICE_ROOT = 2;
+
+    /**
+     * Builds the Glacial Expanse's ice massifs ({@link ForodwaithTerrain.Column#iceRise})
+     * of ice all the way through: every solid block from the top of the column
+     * down to a couple of blocks under the ice sheet's own surface becomes
+     * packed ice, banded with blue ice along wavy strata and denser with it
+     * deep in the mass, as old glacier ice is. Water and air (noise caves) are
+     * left alone. The rise is a smooth function of the column alone, so the
+     * ice's outline is the same whichever chunk is built first, with no lines
+     * at chunk borders; at a massif's foot it thins to nothing, into the sheet's
+     * own packed-ice surface.
+     */
+    private void buildIceMassifs(ChunkAccess chunk) {
+        if (!ForodwaithGeography.isReady()) return;
+        ChunkPos chunkPos = chunk.getPos();
+        // Only Forodwaith has massifs: skip every other chunk with one cheap look
+        boolean near = false;
+        for (int corner = 0; corner < 5 && !near; corner++) {
+            int cx = chunkPos.getMinBlockX() + (corner == 4 ? 8 : (corner & 1) * 15);
+            int cz = chunkPos.getMinBlockZ() + (corner == 4 ? 8 : (corner >> 1) * 15);
+            near = RegionMapLoader.getRegion(cx, cz) == Region.FORODWAITH;
+        }
+        if (!near) return;
+
+        ForodwaithTerrain.Column column = ICE_COLUMN.get();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        BlockState packed = Blocks.PACKED_ICE.defaultBlockState();
+        BlockState blue = Blocks.BLUE_ICE.defaultBlockState();
+        int minY = chunk.getMinBuildHeight();
+
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                int worldX = chunkPos.getMinBlockX() + x;
+                int worldZ = chunkPos.getMinBlockZ() + z;
+                ForodwaithTerrain.sample(worldX, worldZ, column);
+                if (column.iceRise < ICE_MIN_RISE) continue;
+
+                int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
+                int bottom = Math.max(minY, (int) Math.floor(column.height - column.iceRise) - ICE_ROOT);
+                // Wavy strata, and the deepest third of the mass richer in blue ice
+                double tilt = 0.09 * worldX - 0.06 * worldZ + 2.5 * Math.sin(worldX * 0.031 + worldZ * 0.017);
+                double deep = bottom + column.iceRise * 0.33;
+                for (int y = top; y >= bottom; y--) {
+                    pos.set(worldX, y, worldZ);
+                    BlockState state = chunk.getBlockState(pos);
+                    if (state.isAir() || !state.getFluidState().isEmpty()) continue;
+                    int stratum = Math.floorMod((int) Math.floor(y + tilt), y < deep ? 4 : 9);
+                    chunk.setBlockState(pos, stratum == 0 ? blue : packed, false);
+                }
+            }
+        }
     }
 
     @Override

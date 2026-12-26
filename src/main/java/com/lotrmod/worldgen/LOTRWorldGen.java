@@ -25,6 +25,8 @@ import com.lotrmod.worldgen.feature.ForodwaithWitheredThawFeature;
 import com.lotrmod.worldgen.feature.ForodwaithRuinFeature;
 import com.lotrmod.worldgen.feature.ForodwaithPaleGroundFeature;
 import com.lotrmod.worldgen.feature.ForodwaithExposedGroundFeature;
+import com.lotrmod.worldgen.feature.ForodwaithIceSpikeFeature;
+import com.lotrmod.worldgen.feature.ForodwaithPermafrostDetailFeature;
 import com.lotrmod.worldgen.structure.FangornTreePiece;
 import com.lotrmod.worldgen.structure.FangornTreeStructure;
 import com.lotrmod.worldgen.structure.HobbitHolePiece;
@@ -127,8 +129,16 @@ public class LOTRWorldGen {
     public static final DeferredHolder<Feature<?>, ForodwaithIceLandmarkFeature> FORODWAITH_ICE_LANDMARK =
             FEATURES.register("forodwaith_ice_landmark", () -> new ForodwaithIceLandmarkFeature(ForodwaithIceLandmarkFeature.Config.CODEC));
 
-    // Forodwaith's two haunted woods: the Withered North's burnt trees and the
-    // Frosthaunted Forest's pale ones, and the thaw that bares the Withered North's soil
+    // The Glacial Expanse's big ground ice spikes
+    public static final DeferredHolder<Feature<?>, ForodwaithIceSpikeFeature> FORODWAITH_ICE_SPIKE =
+            FEATURES.register("forodwaith_ice_spike", () -> new ForodwaithIceSpikeFeature(NoneFeatureConfiguration.CODEC));
+
+    // The Permafrost Barrens' patterned ground, frozen thaw ponds and frost-heaved stones
+    public static final DeferredHolder<Feature<?>, ForodwaithPermafrostDetailFeature> FORODWAITH_PERMAFROST_DETAIL =
+            FEATURES.register("forodwaith_permafrost_detail", () -> new ForodwaithPermafrostDetailFeature(NoneFeatureConfiguration.CODEC));
+
+    // Forodwaith's haunted wood: the Withered North's burnt trees (the Frosthaunted
+    // Forest's pale ones were cut), and the thaw that bares the Withered North's soil
     public static final DeferredHolder<Feature<?>, ForodwaithForestTreeFeature> FORODWAITH_FOREST_TREE =
             FEATURES.register("forodwaith_forest_tree", () -> new ForodwaithForestTreeFeature(ForodwaithForestTreeFeature.Config.CODEC));
     public static final DeferredHolder<Feature<?>, ForodwaithWitheredThawFeature> FORODWAITH_WITHERED_THAW =

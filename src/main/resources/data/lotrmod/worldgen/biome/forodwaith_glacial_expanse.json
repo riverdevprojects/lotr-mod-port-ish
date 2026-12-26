@@ -110,7 +110,8 @@
     ],
     [],
     [
-      "lotrmod:forodwaith_glacial_spires"
+      "lotrmod:forodwaith_glacial_spires",
+      "lotrmod:forodwaith_glacial_ice_spikes"
     ],
     [
       "minecraft:freeze_top_layer"

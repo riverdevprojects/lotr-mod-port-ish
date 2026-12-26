@@ -12,8 +12,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The sixteen landscapes of Forodwaith, one biome each, in the order of the
- * concept sheet (four rows of four). Every id is {@code lotrmod:forodwaith_}
+ * The fifteen landscapes of Forodwaith, one biome each, in the order of the
+ * concept sheet (four rows of four, the Frosthaunted Forest's slot cut). Every id is {@code lotrmod:forodwaith_}
  * plus the constant's name lowercased, e.g. {@code lotrmod:forodwaith_frozen_tundra},
  * with a matching {@code data/lotrmod/worldgen/biome/<path>.json}.
  *
@@ -35,7 +35,7 @@ public enum ForodwaithBiome {
     FROZEN_FJORDS          (3, 1, "Frozen Fjords"),
     CRYSTAL_ICE_FIELDS     (3, 2, "Crystal Ice Fields"),
     WITHERED_NORTH         (3, 3, "The Withered North"),
-    FROSTHAUNTED_FOREST    (3, 4, "Frosthaunted Forest"),
+    // (3, 4) was the Frosthaunted Forest, cut after playtest; its ground is Northern Taiga now.
     FORGOTTEN_ICEFIELDS    (4, 1, "Forgotten Icefields"),
     PALE_WASTES            (4, 2, "The Pale Wastes"),
     FROSTFIRE_BASIN        (4, 3, "Frostfire Basin"),
@@ -126,6 +126,15 @@ public enum ForodwaithBiome {
 
     /** Whether this is one of the woods. */
     public boolean isWooded() {
-        return this == NORTHERN_TAIGA || this == WITHERED_NORTH || this == FROSTHAUNTED_FOREST;
+        return this == NORTHERN_TAIGA || this == WITHERED_NORTH;
+    }
+
+    /**
+     * Approximate smallest diameter, in blocks, a patch of this landscape may
+     * have; smaller patches are merged into a neighbour by {@link ForodwaithPatches}.
+     * See {@link ForodwaithPatches#MIN_DIAMETER} for the table and its reasons.
+     */
+    public int minDiameter() {
+        return ForodwaithPatches.MIN_DIAMETER.get(this);
     }
 }

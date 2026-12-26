@@ -17,7 +17,10 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,14 +35,25 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
 /**
- * The Aurora Fields' night sky: a few thin, soft green-to-violet curtains high
- * in the sky, drawn right after the vanilla sky and before any terrain.
+ * Forodwaith's auroras: a few thin, soft green-to-violet curtains high in the
+ * sky, drawn right after the vanilla sky and before any terrain.
  *
- * <p>Only drawn in {@code lotrmod:middleearth}, with the camera in
- * {@code lotrmod:forodwaith_aurora_fields} (faded over two seconds as the
- * camera crosses the border), in full night, and under a clear sky: rain,
- * snowfall and thunder fade it out entirely, and clouds and weather are drawn
- * over it afterwards. Otherwise this changes no render state at all.
+ * <p>Only drawn in {@code lotrmod:middleearth}, and only with the camera in
+ * Forodwaith (faded over two seconds as the camera crosses a border):
+ * <ul>
+ *   <li>In {@code lotrmod:forodwaith_aurora_fields} the aurora is constant:
+ *       every night, from dusk to dawn, and through snowfall and rain at no
+ *       less than {@link #FIELDS_WEATHER_FLOOR} of its strength.</li>
+ *   <li>Everywhere else in Forodwaith it comes on some nights only
+ *       ({@link #randomAurora}): about one night in three, for an hour or so of
+ *       game time between full dark and dawn, at its own brightness, in full night
+ *       under a clear sky (rain, snowfall and thunder fade it out). Which nights,
+ *       when and how bright follow from a fixed hash of the world's day number,
+ *       so every player in a world sees the same sky; the server sends nothing.</li>
+ * </ul>
+ * Each night the curtains hang at their own yaw. Clouds and weather are drawn
+ * over them afterwards. Otherwise this changes no render state at all, and as a
+ * client-only subscriber it is never loaded on a dedicated server.
  *
  * <p>The bands write no depth and are blended additively, so terrain (the
  * snowy conifers included) still draws over them with correct depth, and the
@@ -115,27 +129,87 @@ public final class AuroraFieldsSky {
     private static final float[] HEIGHT = new float[SEGMENTS + 1];
     private static final float[] GLOW = new float[SEGMENTS + 1];
 
+    /** How much the camera is in the Aurora Fields (constant auroras), faded over two seconds. */
     private static float fade;
     private static float prevFade;
+    /** How much the camera is anywhere in Forodwaith (random auroras), faded the same way. */
+    private static float northFade;
+    private static float prevNorthFade;
+
+    private static final ResourceKey<Biome> FORODWAITH = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.fromNamespaceAndPath(LOTRMod.MODID, "forodwaith"));
+
+    // ── the random nights elsewhere in Forodwaith ──────────────────────────
+    /** Share of nights with an aurora over the rest of the north (the darkness curve ends it before dawn). */
+    private static final double NIGHT_CHANCE = 0.35;
+    /** Earliest and latest (day-time ticks into the day) an aurora may begin, and how long it may last. */
+    private static final int EARLIEST = 13500, LATEST = 18500, SHORTEST = 2500, LONGEST = 7500;
+    /** Ticks an aurora takes to brighten and to fade. */
+    private static final float SWELL_TICKS = 900.0F;
+    /** The Aurora Fields' auroras show through snowfall and rain at no less than this. */
+    private static final float FIELDS_WEATHER_FLOOR = 0.45F;
+    private static final long NIGHT_SALT = 0x5A1D3C7E9B2F4861L;
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         prevFade = fade;
+        prevNorthFade = northFade;
         if (level == null || !level.dimension().equals(MiddleEarthCommand.MIDDLE_EARTH)) {
-            fade = prevFade = 0.0F;
+            fade = prevFade = northFade = prevNorthFade = 0.0F;
             return;
         }
         if (minecraft.isPaused()) return;
-        boolean inside = level.getBiome(minecraft.gameRenderer.getMainCamera().getBlockPosition()).is(AURORA_FIELDS);
+        Holder<Biome> biome = level.getBiome(minecraft.gameRenderer.getMainCamera().getBlockPosition());
+        boolean inside = biome.is(AURORA_FIELDS);
+        boolean north = inside || ForodwaithBiome.of(biome) != null || biome.is(FORODWAITH);
         fade = Mth.clamp(fade + (inside ? FADE_PER_TICK : -FADE_PER_TICK), 0.0F, 1.0F);
+        northFade = Mth.clamp(northFade + (north ? FADE_PER_TICK : -FADE_PER_TICK), 0.0F, 1.0F);
+    }
+
+    /**
+     * How strong tonight's aurora is over the rest of Forodwaith at this day
+     * time, 0 to 1. A pure function of the world's day time: each night (the
+     * day number) rolls from a fixed hash whether it has an aurora, when it
+     * begins, how long it lasts and how bright it gets, so every player in a
+     * world sees the same sky, on a dedicated server too, without any packet.
+     * It brightens and fades over {@link #SWELL_TICKS}.
+     */
+    static float randomAurora(long dayTime, float partialTick) {
+        long night = Math.floorDiv(dayTime, 24000L);
+        long h = mix(night ^ NIGHT_SALT);
+        if (unit(h, 0) >= NIGHT_CHANCE) return 0.0F;
+        int start = EARLIEST + (int) (unit(h, 20) * (LATEST - EARLIEST));
+        int length = SHORTEST + (int) (unit(h, 40) * (LONGEST - SHORTEST));
+        float brightness = 0.55F + 0.45F * (float) unit(mix(h), 0);
+        float t = Math.floorMod(dayTime, 24000L) + partialTick;
+        float in = Mth.clamp((t - start) / SWELL_TICKS, 0.0F, 1.0F);
+        float out = Mth.clamp((start + length - t) / SWELL_TICKS, 0.0F, 1.0F);
+        float s = Math.min(in, out);
+        return brightness * s * s * (3.0F - 2.0F * s);
+    }
+
+    /** A yaw for tonight's curtains, so each night's sky hangs differently; fixed per night like the rest. */
+    private static float nightYaw(long dayTime) {
+        long h = mix(Math.floorDiv(dayTime, 24000L) ^ (NIGHT_SALT * 31L));
+        return (float) ((unit(h, 8) - 0.5) * 70.0) * DEG;
+    }
+
+    private static long mix(long z) {
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
+    }
+
+    private static double unit(long hash, int shift) {
+        return ((hash >>> shift) & 0xFFFFF) / (double) 0x100000;
     }
 
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
-        if (fade <= 0.0F && prevFade <= 0.0F) return;
+        if (northFade <= 0.0F && prevNorthFade <= 0.0F && fade <= 0.0F && prevFade <= 0.0F) return;
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (level == null || !level.dimension().equals(MiddleEarthCommand.MIDDLE_EARTH)
@@ -151,18 +225,29 @@ public final class AuroraFieldsSky {
                 || minecraft.gui.getBossOverlay().shouldCreateWorldFog()) return;
 
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        float strength = Mth.lerp(partialTick, prevFade, fade) * darkness(level, partialTick) * clearSky(level, partialTick);
+        float clear = clearSky(level, partialTick);
+        // The Aurora Fields: every night, from dusk, and through weather (dimmed)
+        float fields = Mth.lerp(partialTick, prevFade, fade) * darkness(level, partialTick, 0.0F, 0.45F)
+                * Math.max(FIELDS_WEATHER_FLOOR, clear);
+        // The rest of Forodwaith: only on tonight's random aurora, in full night, under a clear sky
+        long dayTime = level.getDayTime();
+        float elsewhere = Mth.lerp(partialTick, prevNorthFade, northFade) * darkness(level, partialTick, 0.25F, 0.5F)
+                * clear * randomAurora(dayTime, partialTick);
+        float strength = Math.max(fields, elsewhere);
         if (strength < 0.004F) return;
-        draw(event.getModelViewMatrix(), level.getGameTime(), partialTick, strength);
+        draw(event.getModelViewMatrix(), level.getGameTime(), partialTick, strength, nightYaw(dayTime));
     }
 
     /**
-     * 0 through the day and dusk, rising to 1 once the night is fully dark
-     * (about tick 15000) and back to 0 before dawn (about tick 23000).
+     * 0 through the day, rising to 1 as night falls and back to 0 towards dawn.
+     * {@code lead} and {@code span} are in the sun's height (the cosine of its
+     * angle, 1 at noon, -1 at midnight): it starts once the sun is {@code lead}
+     * below the horizon and is full {@code span} further down. (0.25, 0.5) is
+     * full night only, about tick 15000 to 23000; (0, 0.45) starts at sunset.
      */
-    private static float darkness(ClientLevel level, float partialTick) {
-        float c = Mth.cos(level.getTimeOfDay(partialTick) * TAU); // 1 at noon, -1 at midnight
-        float d = Mth.clamp((-c - 0.25F) / 0.5F, 0.0F, 1.0F);
+    private static float darkness(ClientLevel level, float partialTick, float lead, float span) {
+        float c = Mth.cos(level.getTimeOfDay(partialTick) * TAU);
+        float d = Mth.clamp((-c - lead) / span, 0.0F, 1.0F);
         return d * d * (3.0F - 2.0F * d);
     }
 
@@ -172,7 +257,7 @@ public final class AuroraFieldsSky {
         return clear * clear * (1.0F - level.getThunderLevel(partialTick));
     }
 
-    private static void draw(Matrix4f modelView, long gameTime, float partialTick, float strength) {
+    private static void draw(Matrix4f modelView, long gameTime, float partialTick, float strength, float yaw) {
         float tau = (Math.floorMod(gameTime, PERIOD) + partialTick) / (float) PERIOD;
 
         // The camera's rotation only, as for the vanilla sky: the bands sit at
@@ -188,7 +273,7 @@ public final class AuroraFieldsSky {
         RenderSystem.disableCull();
         try {
             BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            for (Band band : BANDS) emitBand(builder, band, tau, strength);
+            for (Band band : BANDS) emitBand(builder, band, tau, strength, yaw);
             MeshData mesh = builder.build();
             if (mesh != null) BufferUploader.drawWithShader(mesh);
         } finally {
@@ -201,12 +286,12 @@ public final class AuroraFieldsSky {
         }
     }
 
-    private static void emitBand(BufferBuilder builder, Band band, float tau, float strength) {
+    private static void emitBand(BufferBuilder builder, Band band, float tau, float strength, float yaw) {
         float peak = PEAK_ALPHA * band.intensity() * strength;
         float seed = band.seed();
         for (int i = 0; i <= SEGMENTS; i++) {
             float u = i / (float) SEGMENTS;
-            float azimuth = band.centre() + band.halfSpan() * (2.0F * u - 1.0F)
+            float azimuth = yaw + band.centre() + band.halfSpan() * (2.0F * u - 1.0F)
                     + AZIMUTH_WOBBLE * Mth.sin(TAU * (0.7F * u + tau + seed));
             float radius = band.radius()
                     + FOLD_DEPTH * Mth.sin(TAU * (band.folds() * u + band.foldSpeed() * tau + seed));

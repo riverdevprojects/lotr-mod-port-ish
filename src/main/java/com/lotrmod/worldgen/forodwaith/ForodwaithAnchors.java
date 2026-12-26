@@ -6,7 +6,14 @@ import com.lotrmod.worldgen.RegionMapLoader;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Deterministic candidate columns for biome verification and camera scouting, not spawn positions. */
+/**
+ * Deterministic candidate columns for biome verification and camera scouting, not spawn positions.
+ *
+ * <p>One per landscape (fifteen since the Frosthaunted Forest was cut), chosen by the
+ * landscape as finally generated, after minimum patch sizes are enforced
+ * ({@link ForodwaithGeography#biome}), so an anchor never lands in a speck that was
+ * merged away.
+ */
 public final class ForodwaithAnchors {
     private static final int STEP = 48;
     private static final int[][] OFFSETS = {{-48,0},{48,0},{0,-48},{0,48},{-34,-34},{-34,34},{34,-34},{34,34}};
@@ -31,9 +38,12 @@ public final class ForodwaithAnchors {
         for (int z=extent[1]; z<=extent[3]; z+=STEP) for (int x=extent[0]; x<=extent[2]; x+=STEP) {
             if (RegionMapLoader.getRegion(x,z) != Region.FORODWAITH) continue;
             ForodwaithGeography.sample(x,z,sample);
-            var biome = ForodwaithGeography.classify(sample,weights);
+            var raw = ForodwaithGeography.classify(sample,weights);
+            var biome = ForodwaithPatches.resolve(x,z,sample,raw);
             var old = best.get(biome);
-            double share = biome == ForodwaithBiome.FROSTFIRE_BASIN ? sample.basin : weights[biome.ordinal()];
+            // A merged column's share of its final landscape is unknown here; rank it last
+            double share = biome == ForodwaithBiome.FROSTFIRE_BASIN ? sample.basin
+                    : biome == raw ? weights[biome.ordinal()] : 0.0;
             if (old != null && old.compatibleNeighbors == OFFSETS.length && old.blendShare >= share) continue;
             int neighbors = 0;
             for (int[] step : OFFSETS) {

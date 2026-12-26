@@ -114,7 +114,8 @@
     ],
     [
       "minecraft:freeze_top_layer",
-      "lotrmod:forodwaith_exposed_ground"
+      "lotrmod:forodwaith_exposed_ground",
+      "lotrmod:forodwaith_permafrost_detail"
     ]
   ]
 }

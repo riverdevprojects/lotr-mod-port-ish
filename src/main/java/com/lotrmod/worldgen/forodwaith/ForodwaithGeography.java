@@ -17,7 +17,7 @@ import java.util.List;
 import static com.lotrmod.worldgen.forodwaith.ForodwaithBiome.*;
 
 /**
- * Where each of Forodwaith's sixteen landscapes lies.
+ * Where each of Forodwaith's fifteen landscapes lies.
  *
  * <p>Nothing here is laid out per chunk or on a grid. Every landscape follows
  * from a handful of continuous fields, so neighbours are always ones that make
@@ -37,9 +37,9 @@ import static com.lotrmod.worldgen.forodwaith.ForodwaithBiome.*;
  * </ul>
  *
  * <p>From south to north that gives: highland foothills under the mountains;
- * a belt of woods ({@code NORTHERN_TAIGA}, with {@code WITHERED_NORTH} and
- * {@code FROSTHAUNTED_FOREST} deep inside it, never touching each other or the
- * open ground, always ringed by ordinary taiga), thinning through the scattered
+ * a belt of woods ({@code NORTHERN_TAIGA}, with {@code WITHERED_NORTH} deep
+ * inside it, never touching the open ground, always ringed by ordinary taiga;
+ * where the cut Frosthaunted Forest stood, the taiga simply carries on), thinning through the scattered
  * conifers of {@code AURORA_FIELDS} into {@code FROZEN_TUNDRA}; then open cold
  * country, {@code FROZEN_TUNDRA} and {@code WHITEOUT_PLAINS}, with the ruin
  * lands ({@code PALE_WASTES}, and nearer the ice {@code FORGOTTEN_ICEFIELDS})
@@ -58,6 +58,11 @@ import static com.lotrmod.worldgen.forodwaith.ForodwaithBiome.*;
  * share of the ground here, which {@link ForodwaithTerrain} blends the shapes
  * of the land with. So the biome and the ground always agree, and the ground
  * changes gradually over each border rather than stepping.
+ *
+ * <p>The tree's answer is then held to a minimum patch size per landscape by
+ * {@link ForodwaithPatches}, which grows any landscape that would otherwise
+ * vanish, merges specks and slivers into a neighbour and moves their ground
+ * with them ({@link #biome}, {@link #terrainWeights}).
  *
  * <p>All of it is a pure function of the maps and fixed seeds, like the rest of
  * Middle-earth's shape: the same in every world, and the same whichever chunk
@@ -152,6 +157,8 @@ public final class ForodwaithGeography {
 
     /** Everything known about one spot, reused per thread. */
     public static final class Sample {
+        /** The spot sampled. */
+        public int x, z;
         /** Blocks to the nearest land of another region: how far north of the southern border. */
         public double border;
         /** Blocks to the sea, smoothed. */
@@ -183,12 +190,20 @@ public final class ForodwaithGeography {
         Fields built = RegionMapLoader.isLoaded() ? Fields.build() : null;
         fields = built;
         ForodwaithFjords.rebuild();
+        // Laid out from the finished tree, fjords and basins included
+        ForodwaithPatches.rebuild();
         ForodwaithAnchors.invalidate();
         if (built != null) {
             LOTRMod.LOGGER.info("Forodwaith geography built in {} ms: {} frostfire basins, {} fjords",
                     (System.nanoTime() - start) / 1_000_000, built.basins.size(), ForodwaithFjords.count());
         } else {
             LOTRMod.LOGGER.warn("Forodwaith geography not built: no region map, or no Forodwaith on it");
+        }
+        // The report's "after" here uses the biome source's land test and this geography, not the biome holders
+        if (built != null && Boolean.getBoolean("lotrmod.forodwaithPatchReport")) {
+            for (String line : ForodwaithPatchReport.report(ForodwaithPatchReport::before, ForodwaithPatchReport::after)) {
+                LOTRMod.LOGGER.info(line);
+            }
         }
     }
 
@@ -211,9 +226,23 @@ public final class ForodwaithGeography {
 
     // ================================================================ lookups
 
-    /** The landscape at a spot, assuming it is in Forodwaith. */
+    /**
+     * The landscape at a spot, assuming it is in Forodwaith: the decision
+     * tree's, with patches smaller than their landscape's minimum size merged
+     * into a neighbour ({@link ForodwaithPatches}).
+     */
     public static ForodwaithBiome biome(int x, int z) {
+        Sample p = sample(x, z, SCRATCH.get());
+        return ForodwaithPatches.resolve(x, z, p, classify(p, null));
+    }
+
+    /** The decision tree's landscape at a spot, before minimum sizes are enforced; for reports. */
+    public static ForodwaithBiome rawBiome(int x, int z) {
         return classify(sample(x, z, SCRATCH.get()), null);
+    }
+
+    static ForodwaithBiome rawBiome(int x, int z, Sample scratch) {
+        return classify(sample(x, z, scratch), null);
     }
 
     /** Fills {@code out} with everything known about a spot. */
@@ -228,6 +257,8 @@ public final class ForodwaithGeography {
 
     /** Everything but the fjords and basins, which are laid out from this. */
     private static Sample sampleClimate(Fields f, int x, int z, Sample out) {
+        out.x = x;
+        out.z = z;
         double wx = x + WARP_X.getValue(x * WARP_SCALE, z * WARP_SCALE, false) * WARP_BLOCKS;
         double wz = z + WARP_Z.getValue(x * WARP_SCALE, z * WARP_SCALE, false) * WARP_BLOCKS;
         if (f != null) {
@@ -270,8 +301,10 @@ public final class ForodwaithGeography {
     }
 
     // Use wider slopes for height synthesis without moving the discrete biome decisions.
+    // Patches merged away for being too small hand their ground to what they became.
     static void terrainWeights(Sample p, double[] weights) {
         classify(p, weights, true);
+        ForodwaithPatches.adjustWeights(p.x, p.z, weights);
     }
 
     private static ForodwaithBiome classify(Sample p, double[] weights, boolean terrain) {
@@ -286,7 +319,6 @@ public final class ForodwaithGeography {
         double wood = step(woodScore, WOOD_EDGE, WOOD_FADE);
         double deep = step(woodScore, DEEP_WOOD_EDGE, WOOD_FADE);
         double withered = deep * step(-p.haunt, HAUNT_EDGE, HAUNT_FADE);
-        double frosthaunted = deep * step(p.haunt, HAUNT_EDGE, HAUNT_FADE);
         double sparse = step(woodScore, SPARSE_EDGE, WOOD_FADE);
         double ruin = step(p.ruin, RUIN_EDGE, RUIN_FADE);
         double nearIce = step(p.cold, FORGOTTEN_EDGE, BAND_FADE);
@@ -315,8 +347,7 @@ public final class ForodwaithGeography {
             double forest = southW * wood;
             double open = southW * (1.0 - wood);
             weights[WITHERED_NORTH.ordinal()] = forest * withered;
-            weights[FROSTHAUNTED_FOREST.ordinal()] = forest * frosthaunted;
-            weights[NORTHERN_TAIGA.ordinal()] = forest * (1.0 - withered - frosthaunted);
+            weights[NORTHERN_TAIGA.ordinal()] = forest * (1.0 - withered);
             weights[AURORA_FIELDS.ordinal()] = open * sparse;
             weights[FROZEN_TUNDRA.ordinal()] = open * (1.0 - sparse);
 
@@ -341,7 +372,6 @@ public final class ForodwaithGeography {
         if (south > 0.5) {
             if (wood > 0.5) {
                 if (withered > 0.5) return WITHERED_NORTH;
-                if (frosthaunted > 0.5) return FROSTHAUNTED_FOREST;
                 return NORTHERN_TAIGA;
             }
             return sparse > 0.5 ? AURORA_FIELDS : FROZEN_TUNDRA;
@@ -399,11 +429,16 @@ public final class ForodwaithGeography {
         return f.basinGrid[cz * f.basinCellsX + cx];
     }
 
+    /** How far from its middle a basin's share can be above zero; beyond this {@link #basinShare} is 0. */
+    static double basinReach(Basin basin) {
+        return basin.radius() + BASIN_EDGE_WOBBLE + BASIN_EDGE_FADE;
+    }
+
     /** Share of a basin at a spot: 1 inside its wandering rim, 0 outside. */
     public static double basinShare(Basin basin, int x, int z) {
         double dx = x - basin.x();
         double dz = z - basin.z();
-        double reach = basin.radius() + BASIN_EDGE_WOBBLE + BASIN_EDGE_FADE;
+        double reach = basinReach(basin);
         if (Math.abs(dx) > reach || Math.abs(dz) > reach) return 0.0;
         double edge = basin.radius() + BASIN_EDGE_WOBBLE * BASIN_EDGE.getValue(x / 45.0, z / 45.0, false);
         return 1.0 - step(Math.sqrt(dx * dx + dz * dz), edge, BASIN_EDGE_FADE);
@@ -435,8 +470,11 @@ public final class ForodwaithGeography {
     /** One line about a spot, for the debug screen. */
     public static String describe(int x, int z) {
         Sample p = sample(x, z, new Sample());
-        return String.format("%s; lat %.2f cold %.2f, %.0f from border, %.0f from coast, %.0f from mountains%s%s",
-                classify(p, null).displayName(), p.lat, p.cold, p.border, p.coast, p.mountain,
+        ForodwaithBiome raw = classify(p, null);
+        ForodwaithBiome resolved = ForodwaithPatches.resolve(x, z, p, raw);
+        return String.format("%s%s; lat %.2f cold %.2f, %.0f from border, %.0f from coast, %.0f from mountains%s%s",
+                resolved.displayName(), resolved != raw ? " (merged from " + raw.displayName() + ")" : "",
+                p.lat, p.cold, p.border, p.coast, p.mountain,
                 p.fjord > 0.0 ? String.format(", fjord %.0f%%", p.fjord * 100.0) : "",
                 p.basin > 0.0 ? String.format(", basin %.0f%%", p.basin * 100.0) : "");
     }
