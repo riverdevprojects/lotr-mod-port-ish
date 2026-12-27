@@ -111,7 +111,8 @@
     [],
     [],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "lotrmod:forodwaith_detail_whiteout_plains"
     ]
   ]
 }

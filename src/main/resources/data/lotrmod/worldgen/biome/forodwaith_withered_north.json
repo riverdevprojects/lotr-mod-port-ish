@@ -73,7 +73,9 @@
     ]
   },
   "features": [
-    [],
+    [
+      "lotrmod:forodwaith_rock_faces"
+    ],
     [],
     [],
     [],
@@ -110,12 +112,14 @@
     ],
     [],
     [
+      "lotrmod:forodwaith_gnarled_trees",
       "lotrmod:forodwaith_withered_trees",
       "minecraft:patch_grass_taiga_2"
     ],
     [
       "minecraft:freeze_top_layer",
-      "lotrmod:forodwaith_withered_thaw"
+      "lotrmod:forodwaith_withered_thaw",
+      "lotrmod:forodwaith_detail_withered_north"
     ]
   ]
 }

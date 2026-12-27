@@ -303,6 +303,33 @@ public final class ForodwaithTerrain {
         return (Math.sqrt(d2) - Math.sqrt(d1)) * 0.5 * POLYGON;
     }
 
+    /**
+     * Which ice-wedge polygon a column lies in: the nearest jittered site of the same
+     * tiling {@link #polygonEdge} measures, as a stable id (its cell coordinates packed
+     * into a long). Read-only: nothing about the terrain's height depends on it. For the
+     * detail feature that whitens whole polygons into snow sheets.
+     */
+    public static long polygonCell(int x, int z) {
+        double fx = x / POLYGON, fz = z / POLYGON;
+        int ci = (int) Math.floor(fx), cj = (int) Math.floor(fz);
+        double best = Double.MAX_VALUE;
+        int bi = ci, bj = cj;
+        for (int dj = -1; dj <= 1; dj++) {
+            for (int di = -1; di <= 1; di++) {
+                long h = hash(ci + di, cj + dj, POLYGON_SEED);
+                double px = ci + di + 0.12 + 0.76 * unit(h, 0);
+                double pz = cj + dj + 0.12 + 0.76 * unit(h, 24);
+                double d = (px - fx) * (px - fx) + (pz - fz) * (pz - fz);
+                if (d < best) {
+                    best = d;
+                    bi = ci + di;
+                    bj = cj + dj;
+                }
+            }
+        }
+        return ((long) bi << 32) ^ (bj & 0xFFFFFFFFL);
+    }
+
     private static long mix(long z) {
         z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
         z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;

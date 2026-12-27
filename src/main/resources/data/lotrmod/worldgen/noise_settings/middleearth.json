@@ -2546,7 +2546,7 @@
                             "then_run": {
                               "type": "minecraft:block",
                               "result_state": {
-                                "Name": "minecraft:packed_ice"
+                                "Name": "minecraft:snow_block"
                               }
                             }
                           },
@@ -2561,7 +2561,7 @@
                             "then_run": {
                               "type": "minecraft:block",
                               "result_state": {
-                                "Name": "minecraft:andesite"
+                                "Name": "minecraft:stone"
                               }
                             }
                           },
@@ -2602,7 +2602,7 @@
                             "if_true": {
                               "type": "minecraft:noise_threshold",
                               "noise": "lotrmod:eriador_rocks_gravel",
-                              "min_threshold": -0.13,
+                              "min_threshold": 0.5,
                               "max_threshold": 1.7976931348623157e+308
                             },
                             "then_run": {
@@ -2673,7 +2673,7 @@
                             "then_run": {
                               "type": "minecraft:block",
                               "result_state": {
-                                "Name": "minecraft:blue_ice"
+                                "Name": "minecraft:stone"
                               }
                             }
                           },
@@ -2681,8 +2681,8 @@
                             "type": "minecraft:condition",
                             "if_true": {
                               "type": "minecraft:noise_threshold",
-                              "noise": "lotrmod:eriador_rocks_gravel",
-                              "min_threshold": 0.46,
+                              "noise": "lotrmod:eriador_rocks",
+                              "min_threshold": 0.35,
                               "max_threshold": 1.7976931348623157e+308
                             },
                             "then_run": {
@@ -2693,24 +2693,9 @@
                             }
                           },
                           {
-                            "type": "minecraft:condition",
-                            "if_true": {
-                              "type": "minecraft:noise_threshold",
-                              "noise": "lotrmod:eriador_rocks",
-                              "min_threshold": 0.11,
-                              "max_threshold": 1.7976931348623157e+308
-                            },
-                            "then_run": {
-                              "type": "minecraft:block",
-                              "result_state": {
-                                "Name": "minecraft:snow_block"
-                              }
-                            }
-                          },
-                          {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:packed_ice"
+                              "Name": "minecraft:snow_block"
                             }
                           }
                         ]
@@ -2806,7 +2791,7 @@
                             "if_true": {
                               "type": "minecraft:noise_threshold",
                               "noise": "lotrmod:eriador_rocks_gravel",
-                              "min_threshold": 0.34,
+                              "min_threshold": 0.62,
                               "max_threshold": 1.7976931348623157e+308
                             },
                             "then_run": {
@@ -6073,6 +6058,103 @@
                                 }
                               }
                             ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "lotrmod:forodwaith_icefang_mountains",
+                              "lotrmod:forodwaith_frostbitten_highlands",
+                              "lotrmod:forodwaith_frozen_fjords",
+                              "lotrmod:forodwaith_forgotten_icefields",
+                              "lotrmod:forodwaith_aurora_fields"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:stone"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "lotrmod:forodwaith_permafrost_barrens"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:deepslate"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "lotrmod:forodwaith_pale_wastes",
+                              "lotrmod:forodwaith_frostfire_basin"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:tuff"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "lotrmod:forodwaith_withered_north"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:coarse_dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "lotrmod:forodwaith_glacial_expanse",
+                              "lotrmod:forodwaith_shattered_glacier",
+                              "lotrmod:forodwaith_crystal_ice_fields"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:packed_ice"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "lotrmod:forodwaith_whiteout_plains"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:snow_block"
+                            }
                           }
                         },
                         {

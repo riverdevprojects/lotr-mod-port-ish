@@ -75,7 +75,9 @@
   "features": [
     [],
     [],
-    [],
+    [
+      "lotrmod:forodwaith_crevasses"
+    ],
     [],
     [],
     [],
@@ -113,7 +115,8 @@
       "lotrmod:forodwaith_ice_arch"
     ],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "lotrmod:forodwaith_detail_shattered_glacier"
     ]
   ]
 }

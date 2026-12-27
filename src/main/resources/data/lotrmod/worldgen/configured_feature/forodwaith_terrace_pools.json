@@ -1,0 +1,7 @@
+{
+  "type": "lotrmod:forodwaith_terrace_pools",
+  "config": {
+    "one_in": 1,
+    "max_cascades": 3
+  }
+}

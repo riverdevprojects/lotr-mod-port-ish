@@ -73,12 +73,15 @@
     ]
   },
   "features": [
-    [],
+    [
+      "lotrmod:forodwaith_rock_faces"
+    ],
     [],
     [],
     [],
     [
-      "lotrmod:forodwaith_pale_rubble"
+      "lotrmod:forodwaith_pale_rubble",
+      "lotrmod:forodwaith_ruin_piece_pale"
     ],
     [],
     [
@@ -114,7 +117,8 @@
     [],
     [
       "minecraft:freeze_top_layer",
-      "lotrmod:forodwaith_pale_ground"
+      "lotrmod:forodwaith_pale_ground",
+      "lotrmod:forodwaith_detail_pale_wastes"
     ]
   ]
 }

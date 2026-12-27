@@ -114,7 +114,8 @@
       "lotrmod:forodwaith_glacial_ice_spikes"
     ],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "lotrmod:forodwaith_detail_glacial_expanse"
     ]
   ]
 }

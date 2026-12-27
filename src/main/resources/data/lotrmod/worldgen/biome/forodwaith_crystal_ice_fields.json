@@ -75,7 +75,9 @@
   "features": [
     [],
     [],
-    [],
+    [
+      "lotrmod:forodwaith_detail_crystal_ground"
+    ],
     [],
     [],
     [],
@@ -110,7 +112,8 @@
     ],
     [],
     [
-      "lotrmod:forodwaith_crystal_cluster"
+      "lotrmod:forodwaith_crystal_cluster",
+      "lotrmod:forodwaith_crystal_field"
     ],
     [
       "minecraft:freeze_top_layer"

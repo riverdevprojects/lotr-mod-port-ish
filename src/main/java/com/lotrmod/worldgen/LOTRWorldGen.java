@@ -19,7 +19,6 @@ import com.lotrmod.worldgen.feature.RohanMoistureFilter;
 import com.lotrmod.worldgen.feature.ShirePineFeature;
 import com.lotrmod.worldgen.feature.StoneRuinFeature;
 import com.lotrmod.worldgen.feature.ForodwaithIceLandmarkFeature;
-import com.lotrmod.worldgen.feature.ForodwaithFrostfirePoolFeature;
 import com.lotrmod.worldgen.feature.ForodwaithForestTreeFeature;
 import com.lotrmod.worldgen.feature.ForodwaithWitheredThawFeature;
 import com.lotrmod.worldgen.feature.ForodwaithRuinFeature;
@@ -27,6 +26,14 @@ import com.lotrmod.worldgen.feature.ForodwaithPaleGroundFeature;
 import com.lotrmod.worldgen.feature.ForodwaithExposedGroundFeature;
 import com.lotrmod.worldgen.feature.ForodwaithIceSpikeFeature;
 import com.lotrmod.worldgen.feature.ForodwaithPermafrostDetailFeature;
+import com.lotrmod.worldgen.feature.ForodwaithGroundDetailFeature;
+import com.lotrmod.worldgen.feature.ForodwaithRockFaceFeature;
+import com.lotrmod.worldgen.feature.ForodwaithGnarledTreeFeature;
+import com.lotrmod.worldgen.feature.ForodwaithTerracePoolFeature;
+import com.lotrmod.worldgen.feature.ForodwaithCrystalFieldFeature;
+import com.lotrmod.worldgen.feature.ForodwaithRuinPieceFeature;
+import com.lotrmod.worldgen.feature.ForodwaithSpruceFeature;
+import com.lotrmod.worldgen.feature.ForodwaithCrevasseFeature;
 import com.lotrmod.worldgen.structure.FangornTreePiece;
 import com.lotrmod.worldgen.structure.FangornTreeStructure;
 import com.lotrmod.worldgen.structure.HobbitHolePiece;
@@ -123,9 +130,6 @@ public class LOTRWorldGen {
     public static final DeferredHolder<Feature<?>, StoneRuinFeature> STONE_RUIN =
             FEATURES.register("stone_ruin", () -> new StoneRuinFeature(StoneRuinFeature.Config.CODEC));
 
-    public static final DeferredHolder<Feature<?>, ForodwaithFrostfirePoolFeature> FORODWAITH_FROSTFIRE_POOL =
-            FEATURES.register("forodwaith_frostfire_pool", () -> new ForodwaithFrostfirePoolFeature(ForodwaithFrostfirePoolFeature.Config.CODEC));
-
     public static final DeferredHolder<Feature<?>, ForodwaithIceLandmarkFeature> FORODWAITH_ICE_LANDMARK =
             FEATURES.register("forodwaith_ice_landmark", () -> new ForodwaithIceLandmarkFeature(ForodwaithIceLandmarkFeature.Config.CODEC));
 
@@ -154,6 +158,24 @@ public class LOTRWorldGen {
     // The bare islands of the Frozen Tundra and the dark shelves and cracks of the Permafrost Barrens
     public static final DeferredHolder<Feature<?>, ForodwaithExposedGroundFeature> FORODWAITH_EXPOSED_GROUND =
             FEATURES.register("forodwaith_exposed_ground", () -> new ForodwaithExposedGroundFeature(NoneFeatureConfiguration.CODEC));
+
+    // December 2026 detail pass: walking-scale detail for every Forodwaith biome
+    public static final DeferredHolder<Feature<?>, ForodwaithGroundDetailFeature> FORODWAITH_GROUND_DETAIL =
+            FEATURES.register("forodwaith_ground_detail", () -> new ForodwaithGroundDetailFeature(ForodwaithGroundDetailFeature.Config.CODEC));
+    public static final DeferredHolder<Feature<?>, ForodwaithRockFaceFeature> FORODWAITH_ROCK_FACES =
+            FEATURES.register("forodwaith_rock_faces", () -> new ForodwaithRockFaceFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, ForodwaithGnarledTreeFeature> FORODWAITH_GNARLED_TREE =
+            FEATURES.register("forodwaith_gnarled_tree", () -> new ForodwaithGnarledTreeFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, ForodwaithTerracePoolFeature> FORODWAITH_TERRACE_POOLS =
+            FEATURES.register("forodwaith_terrace_pools", () -> new ForodwaithTerracePoolFeature(ForodwaithTerracePoolFeature.Config.CODEC));
+    public static final DeferredHolder<Feature<?>, ForodwaithCrystalFieldFeature> FORODWAITH_CRYSTAL_FIELD =
+            FEATURES.register("forodwaith_crystal_field", () -> new ForodwaithCrystalFieldFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, ForodwaithRuinPieceFeature> FORODWAITH_RUIN_PIECE =
+            FEATURES.register("forodwaith_ruin_piece", () -> new ForodwaithRuinPieceFeature(ForodwaithRuinPieceFeature.Config.CODEC));
+    public static final DeferredHolder<Feature<?>, ForodwaithSpruceFeature> FORODWAITH_SPRUCE =
+            FEATURES.register("forodwaith_spruce", () -> new ForodwaithSpruceFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, ForodwaithCrevasseFeature> FORODWAITH_CREVASSES =
+            FEATURES.register("forodwaith_crevasses", () -> new ForodwaithCrevasseFeature(NoneFeatureConfiguration.CODEC));
 
     // Lothlórien's golden mallorns, from the towering old growth to saplings
     public static final DeferredHolder<Feature<?>, MallornFeature> MALLORN =

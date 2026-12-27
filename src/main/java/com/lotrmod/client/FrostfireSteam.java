@@ -27,12 +27,13 @@ public final class FrostfireSteam {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft client = Minecraft.getInstance();
         var level = client.level;
+        // Every few ticks (was every 9): the terraced pools' steam should read from across the basin
         if (level == null || client.isPaused() || !level.dimension().equals(MiddleEarthCommand.MIDDLE_EARTH)
-                || level.getGameTime() % 9 != 0) return;
+                || level.getGameTime() % 3 != 0) return;
         BlockPos eye = client.gameRenderer.getMainCamera().getBlockPosition();
         if (!level.getBiome(eye).is(ForodwaithBiome.FROSTFIRE_BASIN.key())) return;
         int emitted = 0;
-        for (int attempt = 0; attempt < 25 && emitted < 2; attempt++) {
+        for (int attempt = 0; attempt < 40 && emitted < 4; attempt++) {
             int dx = RANDOM.nextInt(2 * RANGE + 1) - RANGE;
             int dz = RANDOM.nextInt(2 * RANGE + 1) - RANGE;
             if (dx * dx + dz * dz > RANGE * RANGE) continue;
@@ -46,7 +47,11 @@ public final class FrostfireSteam {
                     || !level.getBlockState(surface).is(Blocks.WATER)
                     || !level.getFluidState(surface).isSource() || !level.isEmptyBlock(surface.above())) continue;
             BlockPos floor = surface.below();
-            if (level.getFluidState(floor).is(FluidTags.WATER)) floor = floor.below();
+            int depth = 1;
+            while (depth < 3 && level.getFluidState(floor).is(FluidTags.WATER)) {
+                floor = floor.below();
+                depth++;
+            }
             BlockState stone = level.getBlockState(floor);
             if (!stone.is(Blocks.TUFF) && !stone.is(Blocks.SMOOTH_BASALT) && !stone.is(Blocks.CALCITE)) continue;
             double px = x + 0.2 + 0.6 * RANDOM.nextDouble();
@@ -54,6 +59,12 @@ public final class FrostfireSteam {
             level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, px, y + 0.94, pz,
                     (RANDOM.nextDouble() - 0.5) * 0.016, 0.033 + RANDOM.nextDouble() * 0.013,
                     (RANDOM.nextDouble() - 0.5) * 0.016);
+            // Over a vent's deep water (three deep over smooth basalt), now and then a tall plume
+            if (depth >= 3 && stone.is(Blocks.SMOOTH_BASALT) && RANDOM.nextInt(3) == 0) {
+                level.addParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, px, y + 0.94, pz,
+                        (RANDOM.nextDouble() - 0.5) * 0.01, 0.06 + RANDOM.nextDouble() * 0.02,
+                        (RANDOM.nextDouble() - 0.5) * 0.01);
+            }
             emitted++;
         }
     }

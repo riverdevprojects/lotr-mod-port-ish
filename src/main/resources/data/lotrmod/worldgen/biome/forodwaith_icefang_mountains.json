@@ -73,7 +73,9 @@
     ]
   },
   "features": [
-    [],
+    [
+      "lotrmod:forodwaith_rock_faces"
+    ],
     [],
     [],
     [],
@@ -111,7 +113,8 @@
     [],
     [],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "lotrmod:forodwaith_detail_icefang_mountains"
     ]
   ]
 }

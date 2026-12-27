@@ -73,7 +73,9 @@
     ]
   },
   "features": [
-    [],
+    [
+      "lotrmod:forodwaith_rock_faces"
+    ],
     [],
     [],
     [],
@@ -110,10 +112,11 @@
     ],
     [],
     [
-      "minecraft:trees_taiga"
+      "lotrmod:forodwaith_spruces"
     ],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "lotrmod:forodwaith_detail_northern_taiga"
     ]
   ]
 }

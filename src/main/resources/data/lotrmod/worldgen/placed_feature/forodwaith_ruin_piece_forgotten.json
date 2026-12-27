@@ -1,0 +1,9 @@
+{
+  "feature": "lotrmod:forodwaith_ruin_piece_forgotten",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 3
+    }
+  ]
+}

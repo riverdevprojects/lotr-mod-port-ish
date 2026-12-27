@@ -73,7 +73,9 @@
     ]
   },
   "features": [
-    [],
+    [
+      "lotrmod:forodwaith_rock_faces"
+    ],
     [],
     [],
     [],
@@ -113,7 +115,8 @@
       "minecraft:patch_grass_taiga_2"
     ],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "lotrmod:forodwaith_detail_frostbitten_highlands"
     ]
   ]
 }

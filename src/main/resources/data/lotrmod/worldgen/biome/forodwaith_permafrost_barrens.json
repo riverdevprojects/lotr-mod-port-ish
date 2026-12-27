@@ -73,7 +73,9 @@
     ]
   },
   "features": [
-    [],
+    [
+      "lotrmod:forodwaith_rock_faces"
+    ],
     [],
     [],
     [],
@@ -115,7 +117,8 @@
     [
       "minecraft:freeze_top_layer",
       "lotrmod:forodwaith_exposed_ground",
-      "lotrmod:forodwaith_permafrost_detail"
+      "lotrmod:forodwaith_permafrost_detail",
+      "lotrmod:forodwaith_detail_permafrost_barrens"
     ]
   ]
 }

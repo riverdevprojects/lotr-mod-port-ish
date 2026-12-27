@@ -5,8 +5,8 @@
   "effects": {
     "sky_color": 8364543,
     "fog_color": 12829628,
-    "water_color": 4020182,
-    "water_fog_color": 329011,
+    "water_color": 4179657,
+    "water_fog_color": 936533,
     "grass_color": 8434839,
     "foliage_color": 7842607,
     "mood_sound": {
@@ -73,8 +73,12 @@
     ]
   },
   "features": [
-    [],
-    [],
+    [
+      "lotrmod:forodwaith_rock_faces"
+    ],
+    [
+      "lotrmod:forodwaith_terrace_pools"
+    ],
     [],
     [],
     [],
@@ -110,9 +114,10 @@
     ],
     [],
     [
-      "lotrmod:forodwaith_frostfire_pool",
       "minecraft:patch_grass_taiga_2"
     ],
-    []
+    [
+      "lotrmod:forodwaith_detail_frostfire_basin"
+    ]
   ]
 }

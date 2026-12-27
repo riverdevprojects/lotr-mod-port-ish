@@ -73,12 +73,15 @@
     ]
   },
   "features": [
-    [],
+    [
+      "lotrmod:forodwaith_rock_faces"
+    ],
     [],
     [],
     [],
     [
-      "lotrmod:forodwaith_forgotten_ruin"
+      "lotrmod:forodwaith_forgotten_ruin",
+      "lotrmod:forodwaith_ruin_piece_forgotten"
     ],
     [],
     [
@@ -115,7 +118,8 @@
       "minecraft:patch_grass_taiga_2"
     ],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "lotrmod:forodwaith_detail_forgotten_icefields"
     ]
   ]
 }
